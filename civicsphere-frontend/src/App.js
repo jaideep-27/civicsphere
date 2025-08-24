@@ -7,6 +7,9 @@ import ProtectedRoute from './components/ProtectedRoute';
 import Layout from './components/Layout/Layout';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
+import AdminDashboard from './pages/AdminDashboard';
+import MemberDashboard from './pages/MemberDashboard';
+import SuperSaiyanDashboard from './pages/SuperSaiyanDashboard';
 
 import Home from './pages/Home';
 import Proposals from './pages/Proposals';
@@ -27,9 +30,33 @@ function App() {
               <Route path="/login" element={<Login />} />
               <Route path="/signup" element={<Signup />} />
               
-
+              {/* New Admin & Member Dashboard Routes */}
+              <Route 
+                path="/admin-dashboard" 
+                element={
+                  <ProtectedRoute>
+                    <AdminDashboard />
+                  </ProtectedRoute>
+                } 
+              />
+              <Route 
+                path="/member-dashboard" 
+                element={
+                  <ProtectedRoute>
+                    <MemberDashboard />
+                  </ProtectedRoute>
+                } 
+              />
+              <Route 
+                path="/super-dashboard" 
+                element={
+                  <ProtectedRoute>
+                    <SuperSaiyanDashboard />
+                  </ProtectedRoute>
+                } 
+              />
               
-              {/* Protected Routes */}
+              {/* Legacy Protected Routes - keeping for backward compatibility */}
               <Route 
                 path="/dashboard" 
                 element={
@@ -91,8 +118,8 @@ function App() {
                 } 
               />
               
-              {/* Redirect root to login */}
-              <Route path="/" element={<Navigate to="/login" replace />} />
+              {/* Redirect root to Super Saiyan dashboard for logged in users, login for others */}
+              <Route path="/" element={<Navigate to="/super-dashboard" replace />} />
             </Routes>
           </Router>
         </Web3Provider>

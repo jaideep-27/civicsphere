@@ -16,15 +16,16 @@ import {
   Card,
   CardBody,
   Select,
-  Textarea,
   Checkbox,
   useToast,
   Divider,
-  Icon
+  Icon,
+  Badge,
+  Collapse
 } from '@chakra-ui/react';
 import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import { FaGoogle } from 'react-icons/fa';
-import { FiShield } from 'react-icons/fi';
+import { FiShield, FiUsers, FiUserCheck, FiKey } from 'react-icons/fi';
 import { useAuth } from '../contexts/AuthContext';
 
 const Signup = () => {
@@ -34,10 +35,12 @@ const Signup = () => {
     phone: '',
     password: '',
     confirmPassword: '',
+    role: 'member', // Default to member
+    communityCode: '',
     agreeToTerms: false
   });
   const [isLoading, setIsLoading] = useState(false);
-  const { signup, signInWithGoogle } = useAuth();
+  const { register, signInWithGoogle } = useAuth();
   const navigate = useNavigate();
   const toast = useToast();
 
@@ -49,7 +52,7 @@ const Signup = () => {
   };
 
   const validateForm = () => {
-    if (!formData.name || !formData.email || !formData.phone || !formData.password) {
+    if (!formData.name || !formData.email || !formData.phone || !formData.password || !formData.role) {
       toast({
         title: 'Missing Information',
         description: 'Please fill in all required fields.',
@@ -81,6 +84,17 @@ const Signup = () => {
       });
       return false;
     }
+
+    if (formData.role === 'member' && !formData.communityCode) {
+      toast({
+        title: 'Community Code Required',
+        description: 'Please enter the community invitation code.',
+        status: 'error',
+        duration: 3000,
+        isClosable: true,
+      });
+      return false;
+    }
     
     if (!formData.agreeToTerms) {
       toast({
@@ -104,33 +118,49 @@ const Signup = () => {
     setIsLoading(true);
     
     try {
-      const result = await signup(formData);
+      const result = await register(formData);
       
       if (result.success) {
-        toast({
-          title: 'Account Created Successfully',
-          description: 'Welcome to CivicSphere!',
-          status: 'success',
-          duration: 3000,
-          isClosable: true,
-        });
-        
-        // Redirect to dashboard
-        setTimeout(() => {
-          navigate('/dashboard');
-        }, 1500);
+        if (result.user.role === 'admin') {
+          toast({
+            title: 'Admin Account Created',
+            description: 'Welcome to CivicSphere! You can now create communities.',
+            status: 'success',
+            duration: 4000,
+            isClosable: true,
+          });
+          
+          // Redirect to admin dashboard
+          setTimeout(() => {
+            navigate('/admin-dashboard');
+          }, 1500);
+        } else {
+          // Member account - needs approval
+          toast({
+            title: 'Registration Successful',
+            description: result.message || 'Your join request is pending admin approval.',
+            status: 'success',
+            duration: 5000,
+            isClosable: true,
+          });
+          
+          // Show pending status and redirect to login
+          setTimeout(() => {
+            navigate('/login');
+          }, 3000);
+        }
       } else {
         toast({
-          title: 'Signup Failed',
+          title: 'Registration Failed',
           description: result.error || 'Failed to create account',
           status: 'error',
-          duration: 3000,
+          duration: 4000,
           isClosable: true,
         });
       }
     } catch (error) {
       toast({
-        title: 'Signup Error',
+        title: 'Registration Error',
         description: 'An unexpected error occurred',
         status: 'error',
         duration: 3000,
@@ -142,40 +172,15 @@ const Signup = () => {
   };
 
   const handleGoogleSignIn = async () => {
-    setIsLoading(true);
+    const result = await signInWithGoogle();
     
-    try {
-      const result = await signInWithGoogle();
-      
-      if (result.success) {
-        toast({
-          title: 'Account Created Successfully',
-          description: 'Welcome to CivicSphere!',
-          status: 'success',
-          duration: 3000,
-          isClosable: true,
-        });
-        navigate('/dashboard');
-      } else {
-        toast({
-          title: 'Google Sign In Failed',
-          description: result.error || 'Failed to sign in with Google',
-          status: 'error',
-          duration: 3000,
-          isClosable: true,
-        });
-      }
-    } catch (error) {
-      toast({
-        title: 'Sign In Error',
-        description: 'An unexpected error occurred',
-        status: 'error',
-        duration: 3000,
-        isClosable: true,
-      });
-    } finally {
-      setIsLoading(false);
-    }
+    toast({
+      title: 'Feature Coming Soon',
+      description: result.error || 'Google Sign In will be available soon!',
+      status: 'info',
+      duration: 3000,
+      isClosable: true,
+    });
   };
 
   return (
@@ -207,11 +212,69 @@ const Signup = () => {
             </VStack>
           </VStack>
 
+          {/* Role Selection Info */}
+          <Alert status="info" borderColor="gray.200">
+            <AlertIcon color="brand.500" />
+            <VStack align="start" spacing={1}>
+              <HStack>
+                <Text fontWeight="semibold" color="gray.900" fontSize="sm">
+                  Choose Your Role
+                </Text>
+                <Badge colorScheme="green" size="sm">NEW</Badge>
+              </HStack>
+              <Text fontSize="xs" color="gray.600">
+                Admin: Create and manage communities | Member: Join with invitation code
+              </Text>
+            </VStack>
+          </Alert>
+
           {/* Signup Form */}
           <Card w="full" borderColor="gray.200">
             <CardBody>
               <form onSubmit={handleSubmit}>
                 <VStack spacing={6}>
+                  {/* Role Selection */}
+                  <FormControl isRequired>
+                    <FormLabel color="gray.700">I want to register as</FormLabel>
+                    <Select
+                      value={formData.role}
+                      onChange={(e) => handleInputChange('role', e.target.value)}
+                      borderColor="gray.300"
+                      _hover={{ borderColor: 'brand.500' }}
+                      _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 1px #f44336' }}
+                    >
+                      <option value="member">
+                        👥 Member - Join a Community
+                      </option>
+                      <option value="admin">
+                        🛡️ Admin - Create & Manage Communities
+                      </option>
+                    </Select>
+                  </FormControl>
+
+                  {/* Community Code for Members */}
+                  <Collapse in={formData.role === 'member'} animateOpacity>
+                    <FormControl isRequired={formData.role === 'member'}>
+                      <FormLabel color="gray.700">
+                        <HStack>
+                          <Icon as={FiKey} />
+                          <Text>Community Invitation Code</Text>
+                        </HStack>
+                      </FormLabel>
+                      <Input
+                        placeholder="Enter the code provided by community admin"
+                        value={formData.communityCode}
+                        onChange={(e) => handleInputChange('communityCode', e.target.value.toUpperCase())}
+                        borderColor="gray.300"
+                        _hover={{ borderColor: 'brand.500' }}
+                        _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 1px #f44336' }}
+                      />
+                      <Text fontSize="xs" color="gray.500" mt={1}>
+                        Ask the community admin for the invitation code
+                      </Text>
+                    </FormControl>
+                  </Collapse>
+
                   <FormControl isRequired>
                     <FormLabel color="gray.700">Full Name</FormLabel>
                     <Input
@@ -276,17 +339,32 @@ const Signup = () => {
                     />
                   </FormControl>
 
-                  <Alert status="info" borderColor="gray.200">
-                    <AlertIcon color="brand.500" />
-                    <VStack align="start" spacing={1}>
-                      <Text fontWeight="semibold" color="gray.900" fontSize="sm">
-                        Join CivicSphere Community
-                      </Text>
-                      <Text fontSize="xs" color="gray.600">
-                        Create your account to participate in decentralized governance and community decision-making.
-                      </Text>
-                    </VStack>
-                  </Alert>
+                  {/* Role-specific Information */}
+                  {formData.role === 'admin' ? (
+                    <Alert status="success" borderColor="blue.200">
+                      <AlertIcon color="blue.500" />
+                      <VStack align="start" spacing={1}>
+                        <Text fontWeight="semibold" color="blue.800" fontSize="sm">
+                          Admin Account Benefits
+                        </Text>
+                        <Text fontSize="xs" color="blue.700">
+                          Create communities, generate invitation codes, manage member requests, create proposals and voting
+                        </Text>
+                      </VStack>
+                    </Alert>
+                  ) : (
+                    <Alert status="warning" borderColor="orange.200">
+                      <AlertIcon color="orange.500" />
+                      <VStack align="start" spacing={1}>
+                        <Text fontWeight="semibold" color="orange.800" fontSize="sm">
+                          Member Account Process
+                        </Text>
+                        <Text fontSize="xs" color="orange.700">
+                          Your registration will be sent to the admin for approval. You'll be notified once approved.
+                        </Text>
+                      </VStack>
+                    </Alert>
+                  )}
 
                   <FormControl isRequired>
                     <Checkbox
@@ -312,10 +390,10 @@ const Signup = () => {
                     colorScheme="brand"
                     size="lg"
                     w="full"
-                    isLoading={isLoading && !formData.email}
+                    isLoading={isLoading}
                     loadingText="Creating Account..."
                   >
-                    Create Account
+                    {formData.role === 'admin' ? 'Create Admin Account' : 'Request to Join Community'}
                   </Button>
 
                   <HStack w="full">
@@ -333,12 +411,12 @@ const Signup = () => {
                       w="full"
                       leftIcon={<Icon as={FaGoogle} color="red.500" />}
                       onClick={handleGoogleSignIn}
-                      isLoading={isLoading && formData.email === ''}
-                      loadingText="Signing In..."
                       borderColor="gray.300"
-                      _hover={{ borderColor: 'brand.500', bg: 'gray.50' }}
+                      color="gray.400"
+                      cursor="not-allowed"
+                      isDisabled
                     >
-                      Continue with Google
+                      Google Sign In (Coming Soon)
                     </Button>
 
                     <Button
@@ -373,6 +451,58 @@ const Signup = () => {
               </form>
             </CardBody>
           </Card>
+
+          {/* Role Explanation */}
+          <VStack spacing={4} w="full">
+            <HStack spacing={4} w="full">
+              <Box flex={1} p={4} bg="blue.50" borderRadius="md" borderColor="blue.200" borderWidth="1px">
+                <HStack spacing={3}>
+                  <Icon as={FiUserCheck} color="blue.500" boxSize={5} />
+                  <VStack align="start" spacing={1}>
+                    <Text fontWeight="semibold" color="blue.700" fontSize="sm">
+                      Admin Features
+                    </Text>
+                    <Text fontSize="xs" color="blue.600">
+                      • Create communities{'\n'}
+                      • Generate invitation codes{'\n'}
+                      • Approve/reject members{'\n'}
+                      • Create proposals & voting
+                    </Text>
+                  </VStack>
+                </HStack>
+              </Box>
+              
+              <Box flex={1} p={4} bg="green.50" borderRadius="md" borderColor="green.200" borderWidth="1px">
+                <HStack spacing={3}>
+                  <Icon as={FiUsers} color="green.500" boxSize={5} />
+                  <VStack align="start" spacing={1}>
+                    <Text fontWeight="semibold" color="green.700" fontSize="sm">
+                      Member Process
+                    </Text>
+                    <Text fontSize="xs" color="green.600">
+                      • Enter invitation code{'\n'}
+                      • Wait for admin approval{'\n'}
+                      • Join community activities{'\n'}
+                      • Participate in voting
+                    </Text>
+                  </VStack>
+                </HStack>
+              </Box>
+            </HStack>
+
+            {/* Future Features Info */}
+            <Alert status="info" borderColor="gray.200">
+              <AlertIcon color="brand.500" />
+              <VStack align="start" spacing={1}>
+                <Text fontWeight="semibold" color="gray.900" fontSize="sm">
+                  Coming Soon: Enhanced Authentication
+                </Text>
+                <Text fontSize="xs" color="gray.600">
+                  DigiLocker integration for government ID verification and Google Sign In for convenience
+                </Text>
+              </VStack>
+            </Alert>
+          </VStack>
         </VStack>
       </Container>
     </Box>

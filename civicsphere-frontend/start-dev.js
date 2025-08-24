@@ -6,7 +6,7 @@ console.log('🚀 Starting CivicSphere Development Environment...\n');
 // Start backend server
 console.log('📡 Starting Backend Server...');
 const backend = spawn('npm', ['run', 'dev'], {
-  cwd: path.join(__dirname, 'backend'),
+  cwd: path.join(__dirname, '..', 'backend'),
   stdio: 'inherit',
   shell: true
 });

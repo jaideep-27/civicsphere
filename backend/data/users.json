@@ -1,0 +1,28 @@
+[
+  {
+    "id": "02303fec-9eae-4c95-b356-459d9e9bb4cc",
+    "name": "Jaideep Amrabad",
+    "email": "srinivasamrabadh007@gmail.com",
+    "phone": "9390550397",
+    "password": "$2b$10$vvIucB./8KO4co7fkUGP7u4wv6gIKPy1Or/FbJkEF8Y8XdOYD0ki.",
+    "role": "admin",
+    "status": "approved",
+    "communityId": null,
+    "communityName": null,
+    "createdAt": "2025-08-23T12:34:59.995Z",
+    "updatedAt": "2025-08-23T12:34:59.995Z"
+  },
+  {
+    "id": "e3b0b6bb-f58c-4d9e-8b59-89014c9e9169",
+    "name": "Norman Fadel",
+    "email": "bhanubandari1123@gmail.com",
+    "phone": "09866252489",
+    "password": "$2b$10$Gx7Ou./kfRttaDVKiYteBuHRnyCPmBHRGUIJ6pQsbMP0vH.Wsbkc2",
+    "role": "member",
+    "status": "approved",
+    "communityId": "5062ed99-cb28-4ec2-a7aa-f79e7feee5e8",
+    "communityName": "nnrg",
+    "createdAt": "2025-08-23T12:36:23.409Z",
+    "updatedAt": "2025-08-23T12:36:56.287Z"
+  }
+]

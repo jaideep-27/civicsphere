@@ -1,0 +1,17 @@
+{
+  "name": "civicsphere-smart-contracts",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "compile": "hardhat compile",
+    "copy-artifact": "node scripts/copy-artifact.js",
+    "build-artifact": "npm run compile && npm run copy-artifact"
+  },
+  "devDependencies": {
+    "hardhat": "^2.22.7",
+    "dotenv": "^16.4.5"
+  },
+  "dependencies": {
+    "ethers": "^6.15.0"
+  }
+}
